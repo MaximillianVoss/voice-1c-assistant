@@ -1,0 +1,11 @@
+﻿fastapi
+uvicorn[standard]
+jinja2
+python-multipart
+pydantic
+pydantic-settings
+sqlalchemy
+psycopg[binary]
+pgvector
+faster-whisper
+sentence-transformers
