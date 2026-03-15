@@ -6,8 +6,8 @@ from fastapi import Depends
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.db.repository import KnowledgeRepository
-from app.db.session import get_db
+from app.db.repository import KnowledgeRepository, get_memory_repository
+from app.db.session import get_db, is_database_available
 from app.services.answer_service import AnswerService
 from app.services.asr_service import ASRService
 from app.services.embedding_service import EmbeddingService
@@ -30,7 +30,17 @@ def get_asr_service() -> ASRService:
     return ASRService(get_settings())
 
 
-def get_repository(db: Session = Depends(get_db)) -> KnowledgeRepository:
+@lru_cache
+def resolve_storage_provider() -> str:
+    settings = get_settings()
+    if settings.storage_provider in {"postgres", "memory"}:
+        return settings.storage_provider
+    return "postgres" if is_database_available() else "memory"
+
+
+def get_repository(db: Session = Depends(get_db)):
+    if resolve_storage_provider() == "memory":
+        return get_memory_repository()
     return KnowledgeRepository(db)
 
 

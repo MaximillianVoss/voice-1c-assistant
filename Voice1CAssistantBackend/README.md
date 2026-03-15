@@ -2,6 +2,20 @@
 
 MVP backend для голосового помощника 1С. Сервис принимает текстовый или голосовой вопрос, распознает речь через `faster-whisper`, ищет релевантные фрагменты в базе знаний 1С через `pgvector`, и возвращает текстовый ответ с источниками.
 
+## Быстрый запуск
+
+Из корня репозитория можно запускать единым скриптом:
+
+```powershell
+cd C:\Users\FossW\PycharmProjects\1С.ВКР
+.\start-project.ps1
+```
+
+Поведение скрипта:
+
+- если Docker доступен, используется `docker compose`
+- если Docker не установлен или daemon выключен, backend запускается локально в fallback-режиме
+
 ## Что реализовано
 
 - FastAPI API для текстовых и голосовых запросов
@@ -26,6 +40,7 @@ MVP backend для голосового помощника 1С. Сервис п�
 
 Ключевые параметры:
 
+- `STORAGE_PROVIDER=auto|postgres|memory`
 - `EMBEDDING_PROVIDER=auto|sentence_transformers|hash`
 - `ASR_PROVIDER=auto|faster_whisper|mock`
 - `MODELS_LOCAL_ONLY=false` - если `true`, модели не будут скачиваться
@@ -40,6 +55,16 @@ Copy-Item .env.example .env
 pip install -r requirements.txt
 python scripts/init_db.py
 python scripts/ingest_documents.py
+uvicorn app.main:app --reload
+```
+
+Если PostgreSQL недоступен, можно запустить backend в локальном demo-режиме:
+
+```powershell
+$env:STORAGE_PROVIDER="memory"
+$env:EMBEDDING_PROVIDER="hash"
+$env:ASR_PROVIDER="mock"
+$env:MODELS_LOCAL_ONLY="true"
 uvicorn app.main:app --reload
 ```
 

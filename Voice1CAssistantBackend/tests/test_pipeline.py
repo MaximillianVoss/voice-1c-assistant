@@ -3,10 +3,8 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-import numpy as np
-
 from app.core.config import Settings
-from app.db.repository import RepositorySearchResult
+from app.db.repository import MemoryKnowledgeRepository
 from app.services.answer_service import AnswerService
 from app.services.asr_service import ASRService
 from app.services.embedding_service import EmbeddingService
@@ -14,36 +12,6 @@ from app.services.ingestion_service import IngestionService
 from app.services.retrieval_service import RetrievalService
 
 BASE_DIR = Path(__file__).resolve().parents[1]
-
-
-class FakeRepository:
-    def __init__(self) -> None:
-        self.documents: list[dict] = []
-
-    def replace_all_documents(self, documents: list[dict]) -> None:
-        self.documents = documents
-
-    def search_chunks(self, embedding: list[float], limit: int) -> list[RepositorySearchResult]:
-        query_vector = np.array(embedding, dtype=np.float32)
-        matches: list[RepositorySearchResult] = []
-
-        for document in self.documents:
-            for chunk in document["chunks"]:
-                chunk_vector = np.array(chunk["embedding"], dtype=np.float32)
-                similarity = float(np.dot(query_vector, chunk_vector))
-                distance = max(0.0, 1.0 - similarity)
-                matches.append(
-                    RepositorySearchResult(
-                        title=document["title"],
-                        source_path=document["source_path"],
-                        chunk_index=chunk["chunk_index"],
-                        content=chunk["content"],
-                        distance=distance,
-                    )
-                )
-
-        matches.sort(key=lambda item: item.distance)
-        return matches[:limit]
 
 
 class PipelineTests(unittest.TestCase):
@@ -55,7 +23,7 @@ class PipelineTests(unittest.TestCase):
             models_local_only=True,
             knowledge_base_dir=BASE_DIR / "data" / "knowledge_base",
         )
-        self.repository = FakeRepository()
+        self.repository = MemoryKnowledgeRepository()
         self.embedding_service = EmbeddingService(self.settings)
         self.ingestion_service = IngestionService(
             repository=self.repository,

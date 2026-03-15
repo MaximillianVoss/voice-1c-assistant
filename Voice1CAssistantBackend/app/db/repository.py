@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Any
 
+import numpy as np
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
@@ -84,3 +86,58 @@ class KnowledgeRepository:
             )
             for row in rows
         ]
+
+
+class MemoryKnowledgeRepository:
+    def __init__(self) -> None:
+        self.documents: list[dict[str, Any]] = []
+
+    def count_documents(self) -> int:
+        return len(self.documents)
+
+    def count_chunks(self) -> int:
+        return sum(len(document["chunks"]) for document in self.documents)
+
+    def clear_knowledge_base(self) -> None:
+        self.documents = []
+
+    def replace_all_documents(self, documents: list[dict[str, Any]]) -> None:
+        self.documents = documents
+
+    def search_chunks(self, embedding: list[float], limit: int) -> list[RepositorySearchResult]:
+        if not self.documents:
+            return []
+
+        query_vector = np.array(embedding, dtype=np.float32)
+        query_norm = np.linalg.norm(query_vector)
+        if query_norm == 0:
+            return []
+
+        matches: list[RepositorySearchResult] = []
+        for document in self.documents:
+            for chunk in document["chunks"]:
+                chunk_vector = np.array(chunk["embedding"], dtype=np.float32)
+                chunk_norm = np.linalg.norm(chunk_vector)
+                if chunk_norm == 0:
+                    distance = 1.0
+                else:
+                    cosine_similarity = float(np.dot(query_vector, chunk_vector) / (query_norm * chunk_norm))
+                    distance = max(0.0, 1.0 - cosine_similarity)
+
+                matches.append(
+                    RepositorySearchResult(
+                        title=document["title"],
+                        source_path=document["source_path"],
+                        chunk_index=chunk["chunk_index"],
+                        content=chunk["content"],
+                        distance=distance,
+                    )
+                )
+
+        matches.sort(key=lambda item: item.distance)
+        return matches[:limit]
+
+
+@lru_cache
+def get_memory_repository() -> MemoryKnowledgeRepository:
+    return MemoryKnowledgeRepository()

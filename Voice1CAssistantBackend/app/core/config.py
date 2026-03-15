@@ -32,6 +32,7 @@ class Settings(BaseSettings):
     postgres_host: str = "localhost"
     postgres_port: int = 5432
     database_url: str | None = None
+    storage_provider: Literal["auto", "postgres", "memory"] = "auto"
 
     embedding_provider: Literal["auto", "sentence_transformers", "hash"] = "auto"
     embedding_model_name: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"

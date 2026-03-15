@@ -7,10 +7,14 @@ ROOT_DIR = Path(__file__).resolve().parents[1]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+from app.services import resolve_storage_provider
 from app.db.session import init_db
 
 
 def main() -> None:
+    if resolve_storage_provider() != "postgres":
+        print("Storage provider is memory. Database initialization is not required.")
+        return
     init_db()
     print("Database schema initialized.")
 

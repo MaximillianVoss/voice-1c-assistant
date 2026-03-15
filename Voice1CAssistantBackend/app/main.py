@@ -13,9 +13,9 @@ from app.api.routes_search import router as search_router
 from app.api.routes_voice import router as voice_router
 from app.core.config import get_settings
 from app.core.logging import configure_logging
-from app.db.repository import KnowledgeRepository
+from app.db.repository import KnowledgeRepository, get_memory_repository
 from app.db.session import SessionLocal, init_db
-from app.services import get_embedding_service
+from app.services import get_embedding_service, resolve_storage_provider
 from app.services.ingestion_service import IngestionSummary, IngestionService
 from app.web.routes import router as web_router
 
@@ -27,23 +27,38 @@ settings = get_settings()
 async def lifespan(_app: FastAPI):
     configure_logging(settings.debug)
     settings.ensure_directories()
-    init_db()
+    storage_provider = resolve_storage_provider()
 
-    if settings.auto_ingest_on_startup:
+    if storage_provider == "postgres":
+        init_db()
         with SessionLocal() as session:
             repository = KnowledgeRepository(session)
-            if repository.count_chunks() == 0:
+            if settings.auto_ingest_on_startup and repository.count_chunks() == 0:
                 summary: IngestionSummary = IngestionService(
                     repository=repository,
                     embedding_service=get_embedding_service(),
                     settings=settings,
                 ).ingest_directory()
                 logger.info(
-                    "Knowledge base indexed: %s documents, %s chunks, provider=%s",
+                    "Knowledge base indexed: %s documents, %s chunks, provider=%s storage=%s",
                     summary.documents_count,
                     summary.chunks_count,
                     summary.embedding_provider,
+                    storage_provider,
                 )
+    else:
+        repository = get_memory_repository()
+        if settings.auto_ingest_on_startup and repository.count_chunks() == 0:
+            summary = IngestionService(
+                repository=repository,
+                embedding_service=get_embedding_service(),
+                settings=settings,
+            ).ingest_directory()
+            logger.warning(
+                "PostgreSQL is unavailable, using in-memory storage. Indexed %s documents and %s chunks.",
+                summary.documents_count,
+                summary.chunks_count,
+            )
     yield
 
 
