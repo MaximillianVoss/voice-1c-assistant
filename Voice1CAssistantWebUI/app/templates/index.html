@@ -1,13 +1,117 @@
-﻿<!DOCTYPE html>
-<html lang=""ru"">
+<!DOCTYPE html>
+<html lang="ru">
 <head>
-    <meta charset=""UTF-8"">
-    <title>Voice1CAssistantWebUI</title>
-    <link rel=""stylesheet"" href=""/static/css/style.css"">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1С: Голосовой помощник</title>
+    <link rel="stylesheet" href="/static/css/style.css">
 </head>
-<body>
-    <h1>Веб-эмулятор интерфейса 1С</h1>
-    <p>Заглушка стартовой страницы.</p>
-    <script src=""/static/js/app.js""></script>
+<body data-backend-url="{{ backend_url }}">
+<div class="chrome">
+    <header class="titlebar">
+        <div>
+            <p class="microcopy">Эмуляция рабочего места 1С</p>
+            <h1>1С: Помощник по регламентам</h1>
+        </div>
+        <div class="pill-group">
+            <span class="pill" id="backend-badge">Backend: проверка</span>
+            <span class="pill" id="mic-badge">Микрофон: ожидание</span>
+        </div>
+    </header>
+
+    <main class="workspace">
+        <aside class="sidebar">
+            <section class="card card-accent">
+                <p class="card-label">Быстрые сценарии</p>
+                <div class="sample-list">
+                    <button type="button" class="sample-button" data-question="Как закрыть смену кассира?">Закрытие смены</button>
+                    <button type="button" class="sample-button" data-question="Как оформить возврат покупателя?">Возврат покупателя</button>
+                    <button type="button" class="sample-button" data-question="Как провести счет от поставщика?">Счет от поставщика</button>
+                    <button type="button" class="sample-button" data-question="Как выполнить сверку остатков на складе?">Сверка остатков</button>
+                </div>
+            </section>
+
+            <section class="card">
+                <p class="card-label">Поток запроса</p>
+                <ol class="timeline">
+                    <li>Пользователь нажимает кнопку в интерфейсе 1С</li>
+                    <li>Вопрос отправляется в FastAPI backend</li>
+                    <li>ASR и retrieval находят ответ в базе знаний</li>
+                    <li>Ответ возвращается в карточку оператора</li>
+                </ol>
+            </section>
+        </aside>
+
+        <section class="desk">
+            <section class="card">
+                <div class="panel-header">
+                    <div>
+                        <p class="card-label">Текстовый запрос</p>
+                        <h2>Задайте вопрос</h2>
+                    </div>
+                    <button type="button" class="ghost-button" id="clear-button">Очистить</button>
+                </div>
+
+                <form id="text-form" class="stack">
+                    <label class="field">
+                        <span>Вопрос оператора</span>
+                        <textarea id="question-input" placeholder="Например: как закрыть смену кассира в конце дня?" required></textarea>
+                    </label>
+                    <div class="row">
+                        <button type="submit" class="primary-button" id="ask-button">Отправить запрос</button>
+                        <span class="inline-status" id="request-status">Готово к запросу</span>
+                    </div>
+                </form>
+            </section>
+
+            <section class="card">
+                <div class="panel-header">
+                    <div>
+                        <p class="card-label">Голосовой канал</p>
+                        <h2>Запись вопроса</h2>
+                    </div>
+                </div>
+
+                <div class="voice-row">
+                    <button type="button" class="record-button" id="record-button">Начать запись</button>
+                    <button type="button" class="stop-button" id="stop-button" disabled>Остановить</button>
+                    <span class="inline-status" id="recording-status">Микрофон не активирован</span>
+                </div>
+            </section>
+
+            <section class="card result-card">
+                <div class="panel-header">
+                    <div>
+                        <p class="card-label">Ответ сервиса</p>
+                        <h2>Карточка результата</h2>
+                    </div>
+                </div>
+
+                <div class="result-grid">
+                    <article class="result-block">
+                        <span class="result-label">Распознанный вопрос</span>
+                        <p id="transcript-output">Пока пусто</p>
+                    </article>
+                    <article class="result-block result-main">
+                        <span class="result-label">Ответ</span>
+                        <p id="answer-output">Ответ появится после отправки запроса.</p>
+                    </article>
+                </div>
+
+                <section class="sources">
+                    <div class="panel-header compact">
+                        <div>
+                            <p class="card-label">Источники</p>
+                        </div>
+                    </div>
+                    <div id="sources-list" class="sources-list">
+                        <p class="empty-state">Источники пока не выбраны.</p>
+                    </div>
+                </section>
+            </section>
+        </section>
+    </main>
+</div>
+<script src="/static/js/app.js"></script>
 </body>
 </html>

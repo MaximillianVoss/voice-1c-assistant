@@ -34,5 +34,17 @@ services:
       - ./data:/app/data
       - ./.cache:/app/.cache
 
+  webui:
+    build:
+      context: ../Voice1CAssistantWebUI
+      dockerfile: docker/Dockerfile
+    restart: unless-stopped
+    environment:
+      BACKEND_URL: http://localhost:8000
+    depends_on:
+      - backend
+    ports:
+      - "8001:8001"
+
 volumes:
   postgres_data:

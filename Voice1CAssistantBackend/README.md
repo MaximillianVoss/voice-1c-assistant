@@ -83,3 +83,8 @@ docker compose up --build
 - `audio` - аудиофайл
 - `limit` - необязательно
 - `transcript_override` - текст-заглушка для mock-режима
+
+## Web UI
+
+В репозитории также есть отдельный эмулятор клиента 1С: `../Voice1CAssistantWebUI`.
+При запуске через `docker compose` UI будет доступен на `http://localhost:8001`.
