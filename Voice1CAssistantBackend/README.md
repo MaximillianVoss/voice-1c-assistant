@@ -1,67 +1,72 @@
 # Voice1CAssistantBackend
 
-MVP backend для голосового помощника 1С. Сервис принимает текстовый или голосовой вопрос, распознает речь через `faster-whisper`, ищет релевантные фрагменты в базе знаний 1С через `pgvector`, и возвращает текстовый ответ с источниками.
+Backend MVP голосового помощника 1С. Сервис принимает текстовый или голосовой вопрос, распознает речь через `faster-whisper`, ищет релевантные фрагменты в базе знаний и возвращает текстовый ответ с источниками.
 
 ## Быстрый запуск
 
-Из корня репозитория можно запускать единым скриптом:
+Из корня репозитория:
 
 ```powershell
 cd C:\Users\FossW\PycharmProjects\1С.ВКР
 .\start-project.ps1
 ```
 
-Поведение скрипта:
+Скрипт:
 
-- если Docker доступен, используется `docker compose`
-- если Docker не установлен или daemon выключен, backend и web UI запускаются локально
-- после старта автоматически открываются `http://localhost:8001` и `http://localhost:8000/docs`
+- запускает backend и web UI
+- использует Docker, если он доступен
+- автоматически переходит в локальный режим, если Docker отсутствует или выключен
+- открывает `http://localhost:8001` и `http://localhost:8000/docs`
 
-## Что реализовано
+## Основные возможности
 
 - FastAPI API для текстовых и голосовых запросов
 - PostgreSQL + pgvector для хранения knowledge base и векторного поиска
-- Ингест документов из `data/knowledge_base`
-- `sentence-transformers` для эмбеддингов с детерминированным fallback на hash-эмбеддинги
-- `faster-whisper` для ASR с fallback-режимом `mock`
-- Dockerfile и `docker-compose.yml` для локального запуска
+- ingestion документов из `data/knowledge_base`
+- `sentence-transformers` для эмбеддингов с fallback на hash-эмбеддинги
+- `faster-whisper` для ASR с fallback на `mock`
+- health endpoint с отображением текущего storage и ASR режима
 
 ## Структура
 
 - `app/api` - API-роуты
-- `app/services` - ASR, эмбеддинги, retrieval, answer generation, ingestion
-- `app/db` - SQLAlchemy-модели и repository
+- `app/services` - ASR, retrieval, ingestion, answer generation
+- `app/db` - SQLAlchemy-модели, session, repository
 - `data/knowledge_base` - демо-регламенты и инструкции
 - `scripts/init_db.py` - инициализация схемы БД
-- `scripts/ingest_documents.py` - ручной реиндекс знаний
+- `scripts/ingest_documents.py` - ручной реиндекс документов
 
-## Переменные окружения
+## Режимы запуска
 
-Скопируйте `.env.example` в `.env` и при необходимости измените настройки.
+### 1. Docker
 
-Ключевые параметры:
+```powershell
+cd Voice1CAssistantBackend
+Copy-Item .env.example .env
+docker compose up -d --build
+```
 
-- `STORAGE_PROVIDER=auto|postgres|memory`
-- `EMBEDDING_PROVIDER=auto|sentence_transformers|hash`
-- `ASR_PROVIDER=auto|faster_whisper|mock`
-- `MODELS_LOCAL_ONLY=false` - если `true`, модели не будут скачиваться
-- `AUTO_INGEST_ON_STARTUP=true` - автоматически индексировать документы при старте
+Открыть:
 
-## Локальный запуск
+- `http://localhost:8000/health`
+- `http://localhost:8000/docs`
+- `http://localhost:8001`
+
+Остановить:
+
+```powershell
+docker compose down
+```
+
+### 2. Локально без Docker
+
+Если PostgreSQL или Docker недоступны, backend можно поднять в локальном режиме:
 
 ```powershell
 cd Voice1CAssistantBackend
 Copy-Item .env.example .env
 .\.venv\Scripts\activate
 pip install -r requirements.txt
-python scripts/init_db.py
-python scripts/ingest_documents.py
-uvicorn app.main:app --reload
-```
-
-Если PostgreSQL недоступен, можно запустить backend в локальном режиме без Postgres:
-
-```powershell
 $env:STORAGE_PROVIDER="memory"
 $env:EMBEDDING_PROVIDER="hash"
 $env:ASR_PROVIDER="auto"
@@ -69,24 +74,21 @@ $env:MODELS_LOCAL_ONLY="false"
 uvicorn app.main:app --reload
 ```
 
-Если нужен mock вместо реального ASR:
+Если нужно принудительно отключить реальное распознавание речи:
 
 ```powershell
 $env:ASR_PROVIDER="mock"
 ```
 
-## Docker Compose
+## Переменные окружения
 
-```powershell
-cd Voice1CAssistantBackend
-Copy-Item .env.example .env
-docker compose up --build
-```
+Ключевые параметры:
 
-После старта доступны:
-
-- `http://localhost:8000/health`
-- `http://localhost:8000/docs`
+- `STORAGE_PROVIDER=auto|postgres|memory`
+- `EMBEDDING_PROVIDER=auto|sentence_transformers|hash`
+- `ASR_PROVIDER=auto|faster_whisper|mock`
+- `MODELS_LOCAL_ONLY=false`
+- `AUTO_INGEST_ON_STARTUP=true`
 
 ## API
 
@@ -116,7 +118,22 @@ docker compose up --build
 - `limit` - необязательно
 - `transcript_override` - текст-заглушка для mock-режима
 
+## Проверка работы
+
+Текстовые примеры:
+
+- `Как закрыть смену кассира?`
+- `Как оформить возврат покупателя?`
+- `Как провести счет от поставщика?`
+- `Как выполнить сверку остатков на складе?`
+
+Голосовые примеры:
+
+- `Как закрыть смену кассира`
+- `Как оформить возврат покупателя`
+- `Почему не проводится счет от поставщика`
+- `Как сделать сверку остатков на складе`
+
 ## Web UI
 
-В репозитории также есть отдельный эмулятор клиента 1С: `../Voice1CAssistantWebUI`.
-При запуске через `docker compose` UI будет доступен на `http://localhost:8001`.
+Отдельный UI-эмулятор клиента 1С находится в `../Voice1CAssistantWebUI`.
