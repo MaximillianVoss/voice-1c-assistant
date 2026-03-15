@@ -1,5 +1,5 @@
-.venv/
-__pycache__/
+**/.venv/
+**/__pycache__/
 *.pyc
 *.pyo
 *.pyd
@@ -7,3 +7,7 @@ __pycache__/
 .idea
 .vscode
 *.log
+.pytest_cache/
+.mypy_cache/
+Voice1CAssistantBackend/.cache/
+Voice1CAssistantBackend/data/uploads/

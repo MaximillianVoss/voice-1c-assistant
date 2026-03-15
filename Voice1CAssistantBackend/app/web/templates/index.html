@@ -1,13 +1,32 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Voice 1C Assistant</title>
+    <link rel="stylesheet" href="/static/css/style.css">
 </head>
-<body>
+<body data-api-prefix="{{ api_prefix }}">
+<main class="shell">
+    <section class="panel">
+        <p class="eyebrow">Backend</p>
+        <h1>Voice 1C Assistant API</h1>
+        <p class="lead">Сервер готов принимать голосовые и текстовые запросы к базе знаний 1С.</p>
+        <div class="actions">
+            <a class="action primary" href="/docs">Открыть Swagger</a>
+            <a class="action" href="/health">Проверить health</a>
+        </div>
+    </section>
 
-<h1>Эмулятор интерфейса 1С</h1>
-
-<p>Сервер работает.</p>
-
+    <section class="panel panel-muted">
+        <div class="status-row">
+            <span>Статус API</span>
+            <strong id="api-status">Проверка...</strong>
+        </div>
+        <p class="hint">Текущий backend обслуживает маршруты `{{ api_prefix }}/ask`, `{{ api_prefix }}/search` и `{{ api_prefix }}/voice/ask`.</p>
+        <pre id="health-payload">Ожидание ответа /health...</pre>
+    </section>
+</main>
+<script src="/static/js/app.js"></script>
 </body>
 </html>

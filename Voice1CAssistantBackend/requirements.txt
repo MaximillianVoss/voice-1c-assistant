@@ -1,11 +1,13 @@
-﻿fastapi
+fastapi
 uvicorn[standard]
 jinja2
 python-multipart
 pydantic
 pydantic-settings
+python-dotenv
 sqlalchemy
 psycopg[binary]
 pgvector
+numpy
 faster-whisper
 sentence-transformers
