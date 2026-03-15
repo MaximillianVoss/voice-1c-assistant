@@ -58,7 +58,16 @@ async function checkBackend() {
             throw new Error(`HTTP ${response.status}`);
         }
         const payload = await response.json();
-        backendBadge.textContent = `Backend: ${payload.status}`;
+        const storage = payload.storage_provider || "unknown";
+        backendBadge.textContent = `Backend: ${payload.status}, storage: ${storage}`;
+
+        if (payload.asr_provider === "mock") {
+            micBadge.textContent = "Микрофон: mock ASR";
+        } else if (payload.asr_provider === "faster_whisper") {
+            micBadge.textContent = "Микрофон: faster-whisper";
+        } else if (payload.asr_provider === "initializing") {
+            micBadge.textContent = "Микрофон: инициализация ASR";
+        }
     } catch (error) {
         backendBadge.textContent = "Backend: недоступен";
         requestStatus.textContent = `Ошибка backend: ${error.message}`;

@@ -19,12 +19,19 @@ cd C:\Users\FossW\PycharmProjects\1С.ВКР
 
 - если Docker доступен и daemon запущен, проект стартует через `docker compose`
 - если Docker отсутствует или выключен, запускается локальный fallback-режим
+- после старта автоматически открываются `http://localhost:8001` и `http://localhost:8000/docs`
 
 Локальный fallback-режим:
 
 - backend стартует с `STORAGE_PROVIDER=memory`
-- используются `EMBEDDING_PROVIDER=hash` и `ASR_PROVIDER=mock`
+- используются `EMBEDDING_PROVIDER=hash` и `ASR_PROVIDER=auto`
 - web UI запускается локально через `uvicorn`
+
+Если нужен гарантированный demo-режим без реального распознавания речи:
+
+```powershell
+.\start-project.ps1 -MockAsr
+```
 
 После старта:
 

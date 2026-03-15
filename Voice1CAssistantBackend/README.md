@@ -14,7 +14,8 @@ cd C:\Users\FossW\PycharmProjects\1С.ВКР
 Поведение скрипта:
 
 - если Docker доступен, используется `docker compose`
-- если Docker не установлен или daemon выключен, backend запускается локально в fallback-режиме
+- если Docker не установлен или daemon выключен, backend и web UI запускаются локально
+- после старта автоматически открываются `http://localhost:8001` и `http://localhost:8000/docs`
 
 ## Что реализовано
 
@@ -58,14 +59,20 @@ python scripts/ingest_documents.py
 uvicorn app.main:app --reload
 ```
 
-Если PostgreSQL недоступен, можно запустить backend в локальном demo-режиме:
+Если PostgreSQL недоступен, можно запустить backend в локальном режиме без Postgres:
 
 ```powershell
 $env:STORAGE_PROVIDER="memory"
 $env:EMBEDDING_PROVIDER="hash"
-$env:ASR_PROVIDER="mock"
-$env:MODELS_LOCAL_ONLY="true"
+$env:ASR_PROVIDER="auto"
+$env:MODELS_LOCAL_ONLY="false"
 uvicorn app.main:app --reload
+```
+
+Если нужен mock вместо реального ASR:
+
+```powershell
+$env:ASR_PROVIDER="mock"
 ```
 
 ## Docker Compose
