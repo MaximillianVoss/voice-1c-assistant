@@ -1,5 +1,22 @@
 # Voice 1C Assistant MVP
 
+<!-- codex-repo-note:start -->
+## Справка о репозитории / Repository note
+
+**RU:** голосовой AI-помощник для автоматизации задач 1C.
+
+**EN:** a voice AI assistant for automating 1C-related tasks.
+
+**Статус / Status:** активный проект 2026 года; ожидает ревизии README и кода. / active 2026 project; README and code review are pending.
+
+**Текущее имя / Current name:** `voice-1c-assistant`
+
+**Плановое имя / Planned name:** `voice-1c-assistant`
+
+**Topics:** `1c`, `ai`, `automation`, `cleanup-pending`, `needs-review`, `python`, `status-active`, `type-app`, `voice-assistant`
+<!-- codex-repo-note:end -->
+
+
 MVP сервиса, в котором пользователь из интерфейса 1С задает вопрос голосом или текстом, backend распознает речь, ищет ответ по базе знаний и возвращает текстовый результат с источниками.
 
 ## Что входит в проект
